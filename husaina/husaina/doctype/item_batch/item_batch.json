@@ -1,0 +1,163 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-12-13 11:22:34.777389",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "section_break_qjaj",
+  "date",
+  "order_no",
+  "batch_no",
+  "coil_no",
+  "uts",
+  "p_format",
+  "column_break_hslb",
+  "item",
+  "uom",
+  "grade",
+  "size",
+  "weight",
+  "print_format",
+  "column_break_hapb",
+  "barcode",
+  "qr_code",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "section_break_qjaj",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date"
+  },
+  {
+   "fieldname": "order_no",
+   "fieldtype": "Data",
+   "label": "Order No"
+  },
+  {
+   "fieldname": "batch_no",
+   "fieldtype": "Data",
+   "label": "Batch No"
+  },
+  {
+   "fieldname": "coil_no",
+   "fieldtype": "Data",
+   "label": "Coil No"
+  },
+  {
+   "fieldname": "column_break_hslb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "item.custom_grade",
+   "fetch_if_empty": 1,
+   "fieldname": "grade",
+   "fieldtype": "Data",
+   "label": "Grade"
+  },
+  {
+   "fetch_from": "item.custom_size",
+   "fetch_if_empty": 1,
+   "fieldname": "size",
+   "fieldtype": "Data",
+   "label": "Size"
+  },
+  {
+   "fieldname": "weight",
+   "fieldtype": "Data",
+   "label": "Weight"
+  },
+  {
+   "fieldname": "uts",
+   "fieldtype": "Data",
+   "label": "U.T.S"
+  },
+  {
+   "fieldname": "print_format",
+   "fieldtype": "Link",
+   "label": "Print format",
+   "options": "Print Format"
+  },
+  {
+   "fieldname": "column_break_hapb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "barcode",
+   "fieldtype": "Barcode",
+   "label": "Barcode",
+   "options": "batch_no"
+  },
+  {
+   "fieldname": "qr_code",
+   "fieldtype": "HTML",
+   "label": "QR Code"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "fetch_from": "item.stock_uom",
+   "fetch_if_empty": 1,
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "label": "UOM",
+   "options": "UOM"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Item Batch",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "item.custom_print_format",
+   "fetch_if_empty": 1,
+   "fieldname": "p_format",
+   "fieldtype": "Link",
+   "label": "P Format",
+   "options": "Print Format"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2025-12-24 17:31:18.430176",
+ "modified_by": "Administrator",
+ "module": "Husaina",
+ "name": "Item Batch",
+ "owner": "sarnajay@gmail.com",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

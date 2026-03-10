@@ -4,3 +4,4 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+husaina.husaina.patches.v1_0.add_custom_fields_to_serial_and_batch_bundle

@@ -1,0 +1,23 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-12-23 00:00:00.000000",
+ "css": "",
+ "custom_format": 0,
+ "disabled": 0,
+ "doc_type": "Item Batch",
+ "doctype": "Print Format",
+ "html": "<div class=\"label-container\" style=\"padding: 10px; border: 1px solid #ddd; max-width: 300px;\">\n\t<div class=\"text-center\" style=\"margin-bottom: 10px;\">\n\t\t<h4 style=\"margin: 5px 0;\">{{ doc.batch_no or 'N/A' }}</h4>\n\t</div>\n\t\n\t{% if doc.get_barcode_image() %}\n\t\t<div class=\"text-center\" style=\"margin: 10px 0;\">\n\t\t\t<img style=\"max-width: 250px; height: auto;\" src=\"data:image/png;base64,{{ doc.get_barcode_image() }}\" alt=\"Barcode\">\n\t\t</div>\n\t{% endif %}\n\t\n\t<div class=\"batch-details\" style=\"font-size: 11px; margin-top: 10px;\">\n\t\t{% if doc.coil_no %}\n\t\t\t<div><strong>Coil No:</strong> {{ doc.coil_no }}</div>\n\t\t{% endif %}\n\t\t{% if doc.grade %}\n\t\t\t<div><strong>Grade:</strong> {{ doc.grade }}</div>\n\t\t{% endif %}\n\t\t{% if doc.size %}\n\t\t\t<div><strong>Size:</strong> {{ doc.size }}</div>\n\t\t{% endif %}\n\t\t{% if doc.weight %}\n\t\t\t<div><strong>Weight:</strong> {{ doc.weight }}</div>\n\t\t{% endif %}\n\t\t{% if doc.uts %}\n\t\t\t<div><strong>U.T.S:</strong> {{ doc.uts }}</div>\n\t\t{% endif %}\n\t\t{% if doc.date %}\n\t\t\t<div><strong>Date:</strong> {{ doc.date }}</div>\n\t\t{% endif %}\n\t</div>\n</div>",
+ "modified": "2025-12-23 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Husaina",
+ "name": "Item Batch Label",
+ "owner": "Administrator",
+ "print_format_builder": "",
+ "print_format_builder_beta": "",
+ "print_format_type": "Jinja",
+ "raw_commands": "",
+ "raw_printing": 0,
+ "standard": "Yes"
+}
+
