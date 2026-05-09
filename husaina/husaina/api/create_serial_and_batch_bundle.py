@@ -1,5 +1,7 @@
 import frappe
 from frappe import _
+from frappe.utils import flt
+from husaina.husaina.api.batch_creation import generate_batch_number
 
 
 @frappe.whitelist()
@@ -33,7 +35,7 @@ def create_serial_and_batch_bundle(purchase_receipt, item_row_name, item_code=No
 	warehouse = warehouse or pr_item.warehouse
 	posting_date = posting_date or pr_doc.posting_date or frappe.utils.today()
 	posting_time = posting_time or pr_doc.posting_time or frappe.utils.nowtime()
-	total_qty = total_qty or pr_item.qty
+	total_qty = flt(total_qty or pr_item.qty)
 	
 	# Check if bundle already exists
 	if pr_item.serial_and_batch_bundle:
@@ -42,6 +44,7 @@ def create_serial_and_batch_bundle(purchase_receipt, item_row_name, item_code=No
 	
 	# Create new Serial and Batch Bundle
 	bundle = frappe.new_doc("Serial and Batch Bundle")
+	bundle.company = pr_doc.company
 	bundle.item_code = item_code
 	bundle.voucher_type = "Purchase Receipt"
 	bundle.voucher_no = purchase_receipt
@@ -53,8 +56,18 @@ def create_serial_and_batch_bundle(purchase_receipt, item_row_name, item_code=No
 	bundle.has_serial_no = 0
 	bundle.has_batch_no = 1
 	bundle.total_qty = total_qty
-	bundle.distribution_type = ""
-	bundle.entries = []
+	bundle.distribution_type = "Manual Distribution"
+
+	# Create at least one entry (entries is mandatory)
+	batch_no = generate_batch_number(item_code)
+	bundle.append(
+		"entries",
+		{
+			"batch_no": batch_no,
+			"qty": total_qty,
+			"warehouse": warehouse,
+		},
+	)
 	bundle.insert()
 	return bundle.as_dict()
 
@@ -93,7 +106,7 @@ def create_serial_and_batch_bundle_for_stock_entry(stock_entry, item_row_name, i
 	target_warehouse = target_warehouse or se_item.t_warehouse
 	posting_date = posting_date or se_doc.posting_date or frappe.utils.today()
 	posting_time = posting_time or se_doc.posting_time or frappe.utils.nowtime()
-	total_qty = total_qty or se_item.qty
+	total_qty = flt(total_qty or se_item.qty)
 	stock_entry_type = stock_entry_type or se_doc.stock_entry_type
 	
 	# Check if bundle already exists
@@ -113,6 +126,7 @@ def create_serial_and_batch_bundle_for_stock_entry(stock_entry, item_row_name, i
 	
 	# Create new Serial and Batch Bundle
 	bundle = frappe.new_doc("Serial and Batch Bundle")
+	bundle.company = se_doc.company
 	bundle.item_code = item_code
 	bundle.voucher_type = "Stock Entry"
 	bundle.voucher_no = stock_entry
@@ -126,10 +140,76 @@ def create_serial_and_batch_bundle_for_stock_entry(stock_entry, item_row_name, i
 	bundle.has_serial_no = 0
 	bundle.has_batch_no = 1
 	bundle.total_qty = total_qty
-	bundle.distribution_type = ""
-	bundle.entries = []
+	bundle.distribution_type = "Manual Distribution"
+
+	# Create entries (entries is mandatory). For outward, prefer existing batches.
+	if type_of_transaction == "Outward":
+		entries = _build_entries_for_outward(
+			item_code=item_code,
+			warehouse=warehouse,
+			posting_date=posting_date,
+			posting_time=posting_time,
+			total_qty=total_qty,
+		)
+	else:
+		entries = _build_entries_for_inward(item_code=item_code, warehouse=warehouse, total_qty=total_qty)
+
+	for entry in entries:
+		bundle.append("entries", entry)
 	bundle.insert()
 	return bundle.as_dict()
+
+
+def _build_entries_for_inward(item_code, warehouse, total_qty):
+	batch_no = generate_batch_number(item_code)
+	return [
+		{
+			"batch_no": batch_no,
+			"qty": flt(total_qty),
+			"warehouse": warehouse,
+		}
+	]
+
+
+def _build_entries_for_outward(item_code, warehouse, posting_date, posting_time, total_qty):
+	if not warehouse:
+		frappe.throw(_("Warehouse is required for outward transactions"))
+
+	available_batches = get_available_batches_from_warehouse(
+		item_code=item_code,
+		warehouse=warehouse,
+		posting_date=posting_date,
+		posting_time=posting_time,
+	)
+
+	if not available_batches:
+		frappe.throw(_("No available batches found in warehouse {0}").format(warehouse))
+
+	remaining = flt(total_qty)
+	entries = []
+	for batch in available_batches:
+		if remaining <= 0:
+			break
+		alloc_qty = min(flt(batch.get("available_qty") or 0), remaining)
+		if alloc_qty <= 0:
+			continue
+		entries.append(
+			{
+				"batch_no": batch.get("batch_no"),
+				"qty": alloc_qty,
+				"warehouse": warehouse,
+			}
+		)
+		remaining -= alloc_qty
+
+	if remaining > 0:
+		frappe.throw(
+			_("Insufficient batch quantity in warehouse {0}. Remaining qty: {1}").format(
+				warehouse, remaining
+			)
+		)
+
+	return entries
 
 
 @frappe.whitelist()
